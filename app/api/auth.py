@@ -362,4 +362,23 @@ async def reset_password(user_data: ResetPasswordRequest, request: Request, sess
             detail="Unable to process reset password request."
         )
 
+@route.get("/me", status_code=status.HTTP_200_OK)
+async def reset_password(current_auth: CurrentAuth = Depends(get_current_user)):
+    try:
+        return {
+            "id": str(current_auth.user.id),
+            "username": current_auth.user.username,
+            "email": current_auth.user.email
+        }
+    except HTTPException:
+        raise
+    
+    except Exception:
+        # session.rollback()
+        # traceback.print_exc()
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to process get me request."
+        )
     
