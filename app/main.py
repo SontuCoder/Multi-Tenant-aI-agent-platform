@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from database import create_tables
 import uvicorn
 from api import knowledge_route, agent_route, auth_route, tenant_auth
+from fastapi.middleware.cors import CORSMiddleware
 
 @asynccontextmanager
 async def startup(app: FastAPI):
@@ -11,6 +12,18 @@ async def startup(app: FastAPI):
     yield
 
 app = FastAPI(title="Multi-Tenant RAG Platform", lifespan=startup)
+
+origins = [
+    "http://localhost:3000",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/api/health", status_code=200, tags=["Health"])
 def health():
