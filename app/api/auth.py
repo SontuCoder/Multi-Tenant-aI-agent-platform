@@ -363,7 +363,7 @@ async def reset_password(user_data: ResetPasswordRequest, request: Request, sess
         )
 
 @route.get("/me", status_code=status.HTTP_200_OK)
-async def reset_password(current_auth: CurrentAuth = Depends(get_current_user)):
+async def get_me(current_auth: CurrentAuth = Depends(get_current_user)):
     try:
         return {
             "id": str(current_auth.user.id),
