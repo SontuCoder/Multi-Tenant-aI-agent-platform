@@ -23,7 +23,7 @@ class KnowledgeCreate(SQLModel):
     @classmethod
     def description_validate(cls, value: str):
         if value is None:
-            return value.strip()
+            return value
         if len(value.strip()) > 100:
             raise ValueError("Description should be under 100 latter")
         return value.strip()
@@ -34,7 +34,7 @@ class KnowledgeResponse(SQLModel):
     id: UUID
     tenant_id: UUID
     name: str
-    description: str
+    description: str | None = None
     is_active: bool
     created_at: datetime
     updated_at: datetime

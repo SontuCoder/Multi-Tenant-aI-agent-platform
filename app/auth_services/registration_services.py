@@ -251,6 +251,7 @@ def set_cookie_details(key:str, value: str, max_age: int, path: int, response: R
 
 def get_cookie_details(cookie_key: str, request: Request)-> str:
     cookie_data = request.cookies.get(cookie_key)
+    #print("Cookie: ", cookie_data)
     if not cookie_data:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -509,11 +510,11 @@ def refresh_tokens(
         # 14. Generate new access token.
         # Cap expiry at absolute session expiry.
         # --------------------------------------------
-
+        exp = min(now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES), absolute_expiry)
         access_token = create_access_token(
             user_id=user.id,
             session_id=auth_session.id,
-            expires_at=absolute_expiry
+            expires_at=exp
         )
 
         # --------------------------------------------

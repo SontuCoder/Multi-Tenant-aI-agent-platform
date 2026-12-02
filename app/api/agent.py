@@ -7,6 +7,8 @@ from auth_services import get_current_user, CurrentAuth
 from agent_services import search_similar_chunks, build_retrieval_text, build_retrieved_context, build_agent_prompt, execute_agent, validate_agent_result, create_new_agent_token, get_current_api_token, get_all_agent_tokens, delete_agent_token
 from typing import Annotated
 
+import traceback
+
 
 
 route = APIRouter(prefix="/api/agent", tags=["Agent"])
@@ -56,7 +58,7 @@ def get_agent_response( agent_request: AgentRequest, x_api_key: Annotated[str | 
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to call agent."
         )
-        
+
 
 @route.post("/{tenant_id}/{knowledge_id}", status_code=status.HTTP_201_CREATED, response_model=APITokenCreated)
 def create_token(tenant_id: UUID, knowledge_id:UUID, token_data: APITokenCreate, current_auth: CurrentAuth = Depends(get_current_user), session: Session = Depends(get_session)):
@@ -66,10 +68,12 @@ def create_token(tenant_id: UUID, knowledge_id:UUID, token_data: APITokenCreate,
         raise
     except Exception:
         session.rollback()
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to create API key."
         )
+
 
 @route.get("/{tenant_id}/{knowledge_id}", status_code=status.HTTP_200_OK, response_model=list[APITokenResponse])
 def get_tokens(tenant_id: UUID, knowledge_id:UUID, current_auth: CurrentAuth = Depends(get_current_user), session: Session = Depends(get_session)):

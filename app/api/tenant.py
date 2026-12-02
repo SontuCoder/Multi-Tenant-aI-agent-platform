@@ -80,7 +80,7 @@ def invite_or_edit_user_role(tenant_id: UUID, new_user: InviteNewUser,  current_
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Unable to get Tenant details."
+            detail="Unable to add or edit Tenant user."
         )
 
 
@@ -94,11 +94,11 @@ def get_all_tenant_members(tenant_id: UUID, current_auth: CurrentAuth = Depends(
     except Exception:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Unable to get Tenant details."
+            detail="Unable to get Tenant users."
         )
 
 @route.delete("/{tenant_id}/delete", status_code=status.HTTP_200_OK)
-def get_all_tenant_members(tenant_id: UUID, member: UUID = Query(), current_auth: CurrentAuth = Depends(get_current_user), session: Session = Depends(get_session)):
+def delete_tenant_member_by_id(tenant_id: UUID, member: UUID = Query(), current_auth: CurrentAuth = Depends(get_current_user), session: Session = Depends(get_session)):
     try:
         delete_tenant_member(current_auth.user, member, tenant_id, session)
         return {
@@ -111,7 +111,7 @@ def get_all_tenant_members(tenant_id: UUID, member: UUID = Query(), current_auth
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Unable to get Tenant details."
+            detail="Unable to delete Tenant user."
         )
 
 

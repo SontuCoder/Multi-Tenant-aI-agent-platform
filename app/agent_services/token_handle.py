@@ -13,7 +13,7 @@ now = datetime.now(timezone.utc)
 
 def create_new_agent_token(user: User, name:str, tenant_id: UUID, knowledge_id: UUID, session: Session)-> APITokenCreated:
     try:
-        user_has_tenant_access(user.id, tenant_id, session)
+        access = user_has_tenant_access(user.id, tenant_id, session)
         knowledge = session.exec(select(KnowledgeBase).where(KnowledgeBase.id==knowledge_id, KnowledgeBase.tenant_id==tenant_id)).first()
         if knowledge is None:
             raise HTTPException(
@@ -44,7 +44,21 @@ def create_new_agent_token(user: User, name:str, tenant_id: UUID, knowledge_id: 
         session.add(new_ai_token_details)
         session.commit()
         session.refresh(new_ai_token_details)
-        return APITokenCreated(new_ai_token_details.model_dump(), token=new_raw_token, url=settings.AGENT_URL)
+        return APITokenCreated(
+            id=new_ai_token_details.id,
+            name=new_ai_token_details.name,
+            user_id=new_ai_token_details.user_id,
+            user_name=user.username,
+            user_email=user.email,
+            user_role=access,
+            tenant_id=new_ai_token_details.tenant_id,
+            knowledge_base_id=new_ai_token_details.knowledge_base_id,
+            token_prefix=new_ai_token_details.token_prefix,
+            expires_at=new_ai_token_details.expires_at,
+            created_at=new_ai_token_details.created_at,
+            token=new_raw_token,
+            url=settings.AGENT_URL
+        )
     except Exception:
         session.rollback()
         raise

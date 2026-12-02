@@ -8,6 +8,10 @@ from models import KnowledgeCreate, KnowledgeResponse, DocumentUploadResponse
 from agent_services import process_document
 from tenant_service import user_has_tenant_access
 from auth_services import get_current_user, CurrentAuth
+import os
+import re
+
+import traceback
 
 route = APIRouter(prefix="/api/knowledge-bases", tags=["Knowledge Base"])
 
@@ -47,7 +51,7 @@ def create_knowledge(project:KnowledgeCreate, current_user: CurrentAuth = Depend
             detail="Current tenant already has a knowledge with this name."
         )
 
-    new_project =KnowledgeBase(**project_data.model_dump())
+    new_project =KnowledgeBase(**project_data)
     try:
         session.add(new_project)
         session.commit()
@@ -58,11 +62,12 @@ def create_knowledge(project:KnowledgeCreate, current_user: CurrentAuth = Depend
             raise
     except Exception:
         session.rollback()
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to get create Knowledge."
         )
-    
+
 
 @route.get("/{tenant_id}/{project_id}", status_code=status.HTTP_200_OK, response_model=KnowledgeResponse)
 def get_knowledge(tenant_id: UUID, project_id:UUID, current_user: CurrentAuth = Depends(get_current_user), session: Session = Depends(get_session)):
@@ -90,7 +95,7 @@ def get_knowledge(tenant_id: UUID, project_id:UUID, current_user: CurrentAuth = 
 def save_document(
     file: UploadFile,
     knowledge_base,
-    scenario: str | None,
+    scenario: str,
     session
 ):
     extension = Path(file.filename or "").suffix.lower()
@@ -236,8 +241,10 @@ def upload_document(
                 status_code=404,
                 detail="Knowledge base not found"
             )
+        if scenario is None or len(scenario.strip()) == 0:
+            scenario = os.path.splitext(os.path.basename(file.filename))[0]
         if scenario:
-            scenario = scenario.strip().upper().replace(" ", "_")
+            scenario = re.sub(r'[^a-zA-Z0-9]+', '_', scenario).strip('_').upper()
     
         document = save_document(
             file=file,
@@ -290,7 +297,7 @@ def document_process( tenant_id: UUID,knowledge_base_id: UUID, document_id: UUID
         }:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="You don't have permission to create a Knowledge base."
+                detail="You don't have permission to process this document."
             )
         
         knowledge_base = session.get(
@@ -363,6 +370,6 @@ def document_process( tenant_id: UUID,knowledge_base_id: UUID, document_id: UUID
         session.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Unable to get Knowledge details."
+            detail="Unable to process document details."
         )
 

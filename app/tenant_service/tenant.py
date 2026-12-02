@@ -117,7 +117,7 @@ def invite_user(user: User, tenant_id: UUID, session: Session, new_user_email: s
         if(user.email == new_user_email.strip().lower()):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="You can't add your self."
+                detail="You can't add or edit your self."
             )
         
         tenant = session.get(Tenant, tenant_id)

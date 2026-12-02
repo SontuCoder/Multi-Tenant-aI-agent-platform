@@ -152,10 +152,10 @@ class Document(SQLModel, table=True):
             default=DocumentStatus.UPLOADING
         )
     )
-    scenario: str | None = Field(
+    scenario: str = Field(
         default=None,
         sa_type=String(255),
-        nullable=True
+        nullable=False
     )
 
     created_at: datetime = Field(

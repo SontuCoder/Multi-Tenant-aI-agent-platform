@@ -163,9 +163,6 @@ def get_refresh_token(
             request=request
         )
 
-        # 2. Validate and rotate refresh token.
-        # Returns:
-        # (user, access_token, new_refresh_token, expiry)
         refresh_data = refresh_tokens(
             raw_token=raw_refresh_token,
             session=session
@@ -381,4 +378,4 @@ async def get_me(current_auth: CurrentAuth = Depends(get_current_user)):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to process get me request."
         )
-    
+
