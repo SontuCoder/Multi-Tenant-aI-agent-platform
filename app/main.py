@@ -4,6 +4,7 @@ from database import create_tables
 import uvicorn
 from api import knowledge_route, agent_route, auth_route, tenant_auth
 from fastapi.middleware.cors import CORSMiddleware
+from core import settings
 
 @asynccontextmanager
 async def startup(app: FastAPI):
@@ -14,7 +15,7 @@ async def startup(app: FastAPI):
 app = FastAPI(title="Multi-Tenant RAG Platform", lifespan=startup)
 
 origins = [
-    "http://localhost:3000",
+    settings.FRONTEND_URL
 ]
 
 app.add_middleware(

@@ -244,7 +244,7 @@ def set_cookie_details(key:str, value: str, max_age: int, path: int, response: R
         value=value,
         httponly=True,
         secure=settings.IS_Prod,
-        samesite="lax",
+        samesite="none",
         max_age=max_age,
         path=path
     )
@@ -265,7 +265,7 @@ def delete_cookie_details(key:str, path: int, response: Response)-> None:
         path=path,
         secure=settings.IS_Prod,
         httponly=True,
-        samesite="lax"
+        samesite="none"
     )
 
 
