@@ -244,14 +244,14 @@ def set_cookie_details(key:str, value: str, max_age: int, path: int, response: R
         value=value,
         httponly=True,
         secure=settings.IS_Prod,
-        samesite="none",
+        samesite="none" if settings.CROSS_SITE else "lax",
         max_age=max_age,
         path=path
     )
 
 def get_cookie_details(cookie_key: str, request: Request)-> str:
     cookie_data = request.cookies.get(cookie_key)
-    #print("Cookie: ", cookie_data)
+    print("Test Cookie: ", cookie_data)
     if not cookie_data:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -265,7 +265,7 @@ def delete_cookie_details(key:str, path: int, response: Response)-> None:
         path=path,
         secure=settings.IS_Prod,
         httponly=True,
-        samesite="none"
+        samesite="none" if settings.CROSS_SITE else "lax",
     )
 
 
