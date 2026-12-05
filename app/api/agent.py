@@ -14,7 +14,7 @@ import traceback
 route = APIRouter(prefix="/api/agent", tags=["Agent"])
 
 @route.post("/call", status_code=status.HTTP_200_OK, response_model=AgentRespones)
-def get_agent_response( agent_request: AgentRequest, x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None, session: Session = Depends(get_session)):
+async def get_agent_response( agent_request: AgentRequest, x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None, session: Session = Depends(get_session)):
     try:
         if not x_api_key:
             raise HTTPException(
@@ -41,7 +41,7 @@ def get_agent_response( agent_request: AgentRequest, x_api_key: Annotated[str | 
     
         ai_prompt = build_agent_prompt(agent_request.mail_data, agent_request.input_language, agent_request.output_language, question, agent_request.user_prompt, chunks_text)
         # print(ai_prompt)
-        agent_response = execute_agent(ai_prompt)
+        agent_response = await execute_agent(ai_prompt)
         validate_ai_response = validate_agent_result(agent_response, chunks)
     
         return AgentRespones(

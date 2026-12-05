@@ -148,9 +148,9 @@ RULES:
 10. "ai_message" should be in "output_language".
 """
 
-def execute_agent(ai_prompt: str) -> dict:
+async def execute_agent(ai_prompt: str) -> dict:
 
-    response = client.chat.completions.create(
+    response = await client.chat.completions.create(
         model=settings.TEXT_GENERATE_AI_MODEL,
         messages=[
             {
