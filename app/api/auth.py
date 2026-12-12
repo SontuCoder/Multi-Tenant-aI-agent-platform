@@ -30,7 +30,7 @@ async def register_user_route(user: UserRegister, session: Session = Depends(get
         )
 
     except Exception as excp:
-        # traceback.print_exc()
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Registration failed. Please try again."
