@@ -19,6 +19,7 @@ def get_tenants(current_auth: CurrentAuth = Depends(get_current_user), session: 
     except HTTPException:
         raise
     except Exception:
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to get Tenants."
@@ -41,7 +42,7 @@ def create_new_tenant(new_tenant_details: TenantCreate, current_auth: CurrentAut
 
     except Exception:
         session.rollback()
-        # traceback.print_exc()
+        traceback.print_exc()
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -64,7 +65,6 @@ def get_tenant_details(tenant_id: UUID, current_auth: CurrentAuth = Depends(get_
             detail="Unable to get Tenant details."
         )
 
-
 @route.post("/{tenant_id}/invite", status_code=status.HTTP_201_CREATED)
 def invite_or_edit_user_role(tenant_id: UUID, new_user: InviteNewUser,  current_auth: CurrentAuth = Depends(get_current_user), session: Session = Depends(get_session)):
     try:
@@ -77,7 +77,7 @@ def invite_or_edit_user_role(tenant_id: UUID, new_user: InviteNewUser,  current_
         raise
 
     except Exception:
-
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to add or edit Tenant user."
@@ -92,6 +92,7 @@ def get_all_tenant_members(tenant_id: UUID, current_auth: CurrentAuth = Depends(
             raise
     
     except Exception:
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to get Tenant users."
@@ -108,7 +109,7 @@ def delete_tenant_member_by_id(tenant_id: UUID, member: UUID = Query(), current_
     except HTTPException:
             raise
     except Exception:
-
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to delete Tenant user."

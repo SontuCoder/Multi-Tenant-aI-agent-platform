@@ -54,6 +54,7 @@ async def get_agent_response( agent_request: AgentRequest, x_api_key: Annotated[
         raise
     except Exception:
         session.rollback()
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to call agent."
@@ -82,6 +83,7 @@ def get_tokens(tenant_id: UUID, knowledge_id:UUID, current_auth: CurrentAuth = D
     except HTTPException:
         raise
     except Exception:
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to get API keys."
@@ -100,6 +102,7 @@ def delete_tokens(tenant_id: UUID, knowledge_id:UUID, token_id: UUID = Query(), 
         raise
     except Exception:
         session.rollback()
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to delete API keys."

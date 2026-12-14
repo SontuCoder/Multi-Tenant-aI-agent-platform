@@ -85,7 +85,7 @@ def get_knowledge(tenant_id: UUID, project_id:UUID, current_user: CurrentAuth = 
     except HTTPException:
             raise
     except Exception:
-
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to get Knowledge details."
@@ -201,7 +201,6 @@ def save_document(
 
     except Exception:
         session.rollback()
-
         # Compensate if the database insert fails
         if uploaded:
             try:
@@ -257,6 +256,7 @@ def upload_document(
     except HTTPException:
         raise
     except Exception:
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to get Knowledge details."
@@ -282,6 +282,7 @@ def get_documents(knowledge_base_id: UUID, tenant_id: UUID, session: Session = D
     except HTTPException:
         raise
     except Exception:
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to get Knowledge details."
@@ -368,6 +369,7 @@ def document_process( tenant_id: UUID,knowledge_base_id: UUID, document_id: UUID
         raise
     except Exception:
         session.rollback()
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to process document details."

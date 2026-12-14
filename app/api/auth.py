@@ -64,6 +64,7 @@ def verify_email_endpoint(
         }
 
     except ValueError as exc:
+        traceback.print_exc()
         raise HTTPException(
             status_code=400,
             detail=str(exc)
@@ -92,6 +93,7 @@ async def resend_verification(
         )
 
     except Exception:
+        traceback.print_exc()
         raise HTTPException(
             status_code=500,
             detail="Unable to process verification request."
@@ -129,7 +131,7 @@ def login(
         )
 
     except Exception as excp:
-        
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to process login."
@@ -234,7 +236,7 @@ def get_refresh_token(
 
     except Exception as exc:
         session.rollback()
-        print(f"Unexpected refresh error: {exc}")
+        traceback.print_exc()
         traceback.print_exc()
 
         raise HTTPException(
@@ -269,7 +271,7 @@ def logout( response: Response, current_auth: CurrentAuth = Depends(get_current_
 
     except Exception:
         session.rollback()
-        # traceback.print_exc()
+        traceback.print_exc()
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -307,7 +309,7 @@ def logout_all(
 
     except Exception:
         session.rollback()
-        # traceback.print_exc()
+        traceback.print_exc()
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -327,7 +329,7 @@ async def forgot_pass(user: ForgotPasswordRequest, session: Session=Depends(get_
     
     except Exception:
         session.rollback()
-        # traceback.print_exc()
+        traceback.print_exc()
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -352,7 +354,7 @@ async def reset_password(user_data: ResetPasswordRequest, request: Request, sess
     
     except Exception:
         session.rollback()
-        # traceback.print_exc()
+        traceback.print_exc()
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -372,7 +374,7 @@ async def get_me(current_auth: CurrentAuth = Depends(get_current_user)):
     
     except Exception:
         # session.rollback()
-        # traceback.print_exc()
+        traceback.print_exc()
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
