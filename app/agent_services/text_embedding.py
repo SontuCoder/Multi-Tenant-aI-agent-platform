@@ -1,18 +1,19 @@
 
 from core import settings
-from openai import OpenAI
+from openai import AsyncOpenAI
 
 EMBEDDING_MODEL = settings.OPENAI_EMBEDDING_MODEL
 EMBEDDING_DIMENSIONS = settings.EMBEDDING_DIMENSIONS
 BATCH_SIZE = settings.BATCH_SIZE
 OPENAI_API_KEY = settings.OPENAI_API_KEY
 
-client = OpenAI(
-    api_key=OPENAI_API_KEY
+client = AsyncOpenAI(
+    api_key=settings.OPENAI_API_KEY,
+    timeout=30.0,
+    max_retries=2
 )
 
-
-def generate_embeddings(texts: list[str]) -> list[list[float]]:
+async def generate_embeddings(texts: list[str]) -> list[list[float]]:
 
     if not texts:
         return []

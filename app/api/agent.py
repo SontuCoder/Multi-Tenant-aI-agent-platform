@@ -4,7 +4,10 @@ from uuid import UUID
 from database import get_session
 from models import AgentRespones, AgentRequest, APITokenCreated, APITokenResponse, APITokenCreate
 from auth_services import get_current_user, CurrentAuth
-from agent_services import search_similar_chunks, build_retrieval_text, build_retrieved_context, build_agent_prompt, execute_agent, validate_agent_result, create_new_agent_token, get_current_api_token, get_all_agent_tokens, delete_agent_token
+from agent_services import (search_similar_chunks, build_retrieval_text, 
+                            build_retrieved_context, build_agent_prompt, execute_agent, 
+                            validate_agent_result, create_new_agent_token,
+                            get_current_api_token, get_all_agent_tokens, delete_agent_token)
 from typing import Annotated
 
 import traceback
@@ -29,7 +32,7 @@ async def get_agent_response( agent_request: AgentRequest, x_api_key: Annotated[
         else:
             question=agent_request.user_question
     
-        chunks = search_similar_chunks(session, question, token.tenant_id, token.knowledge_base_id)
+        chunks = await search_similar_chunks(session, question, token.tenant_id, token.knowledge_base_id)
         if not chunks:
             return AgentRespones(
                 scenario="UNKNOWN",

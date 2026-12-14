@@ -1,5 +1,5 @@
 from fastapi import HTTPException, status
-from models import APITokenResponse, APITokenCreated, APITokenCreate
+from models import APITokenResponse, APITokenCreated
 from database import User, TenantMembership, TenantRole, KnowledgeBase, AgentAPIToken
 from sqlmodel import Session, select
 from uuid import UUID

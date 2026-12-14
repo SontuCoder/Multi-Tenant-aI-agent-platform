@@ -15,7 +15,7 @@ from .vector_storage import store_chunks
 
 
 
-def process_document(document_data: dict):
+async def process_document(document_data: dict):
 
     document_id = UUID(document_data["id"])
 
@@ -45,7 +45,7 @@ def process_document(document_data: dict):
             raise ValueError("No chunks generated")
 
         # STEP 5: Generate embeddings
-        embeddings = generate_embeddings(chunks)
+        embeddings = await generate_embeddings(chunks)
 
         # STEP 6: Store chunks and vectors
         total_chunks = store_chunks(

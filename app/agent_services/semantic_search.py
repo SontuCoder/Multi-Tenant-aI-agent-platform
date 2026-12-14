@@ -1,4 +1,4 @@
-from openai import OpenAI
+from openai import AsyncOpenAI
 from uuid import UUID
 import json
 from sqlmodel import Session, select
@@ -7,10 +7,14 @@ from database import DocumentChunk
 from models import SemanticSearchResult
 from .text_embedding import generate_embeddings
 
-client = OpenAI(api_key=settings.OPENAI_API_KEY)
+client = AsyncOpenAI(
+    api_key=settings.OPENAI_API_KEY,
+    timeout=60.0,
+    max_retries=2
+)
 
 
-def search_similar_chunks(
+async def search_similar_chunks(
     session: Session,
     question: str,
     tenant_id: UUID,
@@ -24,7 +28,7 @@ def search_similar_chunks(
         raise ValueError("top_k must be between 1 and 20")
 
     # 1. Convert the question into an embedding
-    query_embedding = generate_embeddings([question])[0]
+    query_embedding = await generate_embeddings([question])[0]
 
     # 2. Calculate cosine distance
     distance = DocumentChunk.embedding.cosine_distance(
