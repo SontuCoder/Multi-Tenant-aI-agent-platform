@@ -28,7 +28,7 @@ async def search_similar_chunks(
         raise ValueError("top_k must be between 1 and 20")
 
     # 1. Convert the question into an embedding
-    query_embedding = await generate_embeddings([question])[0]
+    query_embedding = await (generate_embeddings([question]))[0]
 
     # 2. Calculate cosine distance
     distance = DocumentChunk.embedding.cosine_distance(
