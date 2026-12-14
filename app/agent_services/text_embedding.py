@@ -24,7 +24,7 @@ async def generate_embeddings(texts: list[str]) -> list[list[float]]:
 
         batch = texts[start:start + BATCH_SIZE]
 
-        response = client.embeddings.create(
+        response = await client.embeddings.create(
             model=EMBEDDING_MODEL,
             input=batch,
             dimensions=EMBEDDING_DIMENSIONS
